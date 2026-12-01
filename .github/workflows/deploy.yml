@@ -1,4 +1,4 @@
-name: Cloudflare Workers Rust build and deploy
+name: Rize Rust MCP CI
 
 on:
   pull_request:
@@ -10,31 +10,22 @@ permissions:
   contents: read
 
 jobs:
-  build-and-deploy:
+  check:
+    name: Check native RMCP server
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - name: Install worker-build and Wrangler
-        run: |
-          cargo install -q "worker-build@^0.9"
-          npm install --global wrangler
-
-      - name: Build Rust Worker
-        run: worker-build --release
-
-      - name: Deploy to Cloudflare Workers
-        id: deploy
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        
+      - name: Generate dependency lockfile
+        run: cargo generate-lockfile
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Compile all targets
+        run: cargo check --all-targets
+      - name: Run tests
+        run: cargo test --all-targets
+      - name: Run Clippy
+        run: cargo clippy --all-targets -- -D warnings
