@@ -54,7 +54,9 @@ impl RizeServer {
         "DEMO-001 | Demo Paper 1 | Unit 1: Fundamentals | 10 marks (fictional data)".to_owned()
     }
 
-    #[tool(description = "Simulate a small batch and send MCP progress notifications when the client requests them.")]
+    #[tool(
+        description = "Simulate a small batch and send MCP progress notifications when the client requests them."
+    )]
     async fn process_demo_batch(
         &self,
         ctx: RequestContext<RoleServer>,
@@ -86,12 +88,15 @@ impl RizeServer {
                 .with_total(steps.len() as f64)
                 .with_message(*message);
 
-                ctx.peer.notify_progress(notification).await.map_err(|error| {
-                    McpError::internal_error(
-                        format!("Failed to send progress notification: {error}"),
-                        Some(json!({"step": index + 1, "message": message})),
-                    )
-                })?;
+                ctx.peer
+                    .notify_progress(notification)
+                    .await
+                    .map_err(|error| {
+                        McpError::internal_error(
+                            format!("Failed to send progress notification: {error}"),
+                            Some(json!({"step": index + 1, "message": message})),
+                        )
+                    })?;
             }
 
             tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
@@ -109,7 +114,10 @@ impl RizeServer {
 
 #[prompt_router]
 impl RizeServer {
-    #[prompt(name = "study_plan", description = "Create a simple study plan for a CMA topic.")]
+    #[prompt(
+        name = "study_plan",
+        description = "Create a simple study plan for a CMA topic."
+    )]
     async fn study_plan(
         &self,
         Parameters(args): Parameters<StudyPlanArgs>,
@@ -122,7 +130,10 @@ impl RizeServer {
             McpError::invalid_params("minutes must be a positive whole number", None)
         })?;
         if minutes == 0 {
-            return Err(McpError::invalid_params("minutes must be greater than zero", None));
+            return Err(McpError::invalid_params(
+                "minutes must be greater than zero",
+                None,
+            ));
         }
 
         let learning = minutes / 2;
@@ -136,7 +147,9 @@ impl RizeServer {
             ),
             PromptMessage::new_text(
                 Role::Assistant,
-                format!("Suggested structure: about {learning} minutes for understanding, then use the remaining time for active recall and exam practice."),
+                format!(
+                    "Suggested structure: about {learning} minutes for understanding, then use the remaining time for active recall and exam practice."
+                ),
             ),
         ]))
     }
@@ -185,7 +198,7 @@ impl ServerHandler for RizeServer {
         if request.uri == "rize://demo/syllabus" {
             let body = "# Rize demo syllabus\n\n- Paper: Demo Paper 1\n- Unit 1: Fundamentals\n- Unit 2: Applications\n- Unit 3: Revision and practice\n\nThis is fictional test data, not official ICMAI material.";
             return Ok(
-                ReadResourceResult::new(vec![ResourceContents::text(body, request.uri)]).into()
+                ReadResourceResult::new(vec![ResourceContents::text(body, request.uri)]).into(),
             );
         }
 
