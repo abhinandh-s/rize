@@ -4,15 +4,25 @@ edition = "2024"
 version = "0.1.100"
 license = "MIT"
 authors = ["Abhinandh S <abhinandhsuby@proton.me>"]
-description = "A MCP server for CMA India students."
+description = "A minimal RMCP server for CMA India students."
 homepage = "https://github.com/abhinandh-s/rize"
 documentation = "https://github.com/abhinandh-s/rize"
-keywords = ["mcp"]
+keywords = ["mcp", "cma", "education"]
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+rmcp = { version = "3.12", features = ["server", "macros", "schemars", "transport-io", "transport-streamable-http-server", "skills-fs"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-std", "signal", "time"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 
 [profile.release]
-panic = 'abort'
+panic = "abort"
 codegen-units = 1
-opt-level = 'z'
+opt-level = "z"
 lto = true
 debug = "none"
 strip = "symbols"
