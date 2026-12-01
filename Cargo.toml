@@ -4,10 +4,10 @@ edition = "2024"
 version = "0.1.100"
 license = "MIT"
 authors = ["Abhinandh S <abhinandhsuby@proton.me>"]
-description = "A Language server for Rize."
+description = "A MCP server for CMA India students."
 homepage = "https://github.com/abhinandh-s/rize"
 documentation = "https://github.com/abhinandh-s/rize"
-keywords = ["lsp"]
+keywords = ["mcp"]
 
 [profile.release]
 panic = 'abort'
